@@ -1,0 +1,87 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 7
+   +- *(8) Sort [revenue#383 DESC NULLS LAST], true, 0
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 6
+            +- Exchange rangepartitioning(revenue#383 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=2632]
+               +- *(7) HashAggregate(keys=[n_name#409], functions=[sum((l_extendedprice#278 * (1 - l_discount#279)))], output=[n_name#409, revenue#383])
+                  +- AQEShuffleRead coalesced
+                     +- ShuffleQueryStage 5
+                        +- Exchange hashpartitioning(n_name#409, 200), ENSURE_REQUIREMENTS, [plan_id=2575]
+                           +- *(6) HashAggregate(keys=[n_name#409], functions=[partial_sum((l_extendedprice#278 * (1 - l_discount#279)))], output=[n_name#409, sum#423, isEmpty#424])
+                              +- *(6) Project [l_extendedprice#278, l_discount#279, n_name#409]
+                                 +- *(6) BroadcastHashJoin [n_regionkey#410L], [r_regionkey#412L], Inner, BuildRight, false
+                                    :- *(6) Project [l_extendedprice#278, l_discount#279, n_name#409, n_regionkey#410L]
+                                    :  +- *(6) BroadcastHashJoin [s_nationkey#404L], [n_nationkey#408L], Inner, BuildRight, false
+                                    :     :- *(6) Project [l_extendedprice#278, l_discount#279, s_nationkey#404L]
+                                    :     :  +- *(6) BroadcastHashJoin [l_suppkey#275L, c_nationkey#387L], [s_suppkey#401L, s_nationkey#404L], Inner, BuildRight, false
+                                    :     :     :- *(6) Project [c_nationkey#387L, l_suppkey#275L, l_extendedprice#278, l_discount#279]
+                                    :     :     :  +- *(6) BroadcastHashJoin [o_orderkey#392L], [l_orderkey#273L], Inner, BuildRight, false
+                                    :     :     :     :- *(6) Project [c_nationkey#387L, o_orderkey#392L]
+                                    :     :     :     :  +- *(6) BroadcastHashJoin [c_custkey#384L], [o_custkey#393L], Inner, BuildLeft, false
+                                    :     :     :     :     :- BroadcastQueryStage 0
+                                    :     :     :     :     :  +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=2139]
+                                    :     :     :     :     :     +- *(1) Filter (isnotnull(c_custkey#384L) AND isnotnull(c_nationkey#387L))
+                                    :     :     :     :     :        +- *(1) ColumnarToRow
+                                    :     :     :     :     :           +- FileScan parquet spark_catalog.tpch_sf1_parquet.customer[c_custkey#384L,c_nationkey#387L] Batched: true, DataFilters: [isnotnull(c_custkey#384L), isnotnull(c_nationkey#387L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey), IsNotNull(c_nationkey)], ReadSchema: struct<c_custkey:bigint,c_nationkey:bigint>
+                                    :     :     :     :     +- *(6) Project [o_orderkey#392L, o_custkey#393L]
+                                    :     :     :     :        +- *(6) Filter ((((isnotnull(o_orderdate#396) AND (o_orderdate#396 >= 1994-01-01)) AND (o_orderdate#396 < 1995-01-01)) AND isnotnull(o_custkey#393L)) AND isnotnull(o_orderkey#392L))
+                                    :     :     :     :           +- *(6) ColumnarToRow
+                                    :     :     :     :              +- FileScan parquet spark_catalog.tpch_sf1_parquet.orders[o_orderkey#392L,o_custkey#393L,o_orderdate#396] Batched: true, DataFilters: [isnotnull(o_orderdate#396), (o_orderdate#396 >= 1994-01-01), (o_orderdate#396 < 1995-01-01), isn..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1994-01-01), LessThan(o_orderdate,1995-01..., ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_orderdate:date>
+                                    :     :     :     +- BroadcastQueryStage 1
+                                    :     :     :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=2156]
+                                    :     :     :           +- *(2) Filter (isnotnull(l_orderkey#273L) AND isnotnull(l_suppkey#275L))
+                                    :     :     :              +- *(2) ColumnarToRow
+                                    :     :     :                 +- FileScan parquet spark_catalog.tpch_sf1_parquet.lineitem[l_orderkey#273L,l_suppkey#275L,l_extendedprice#278,l_discount#279] Batched: true, DataFilters: [isnotnull(l_orderkey#273L), isnotnull(l_suppkey#275L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey), IsNotNull(l_suppkey)], ReadSchema: struct<l_orderkey:bigint,l_suppkey:bigint,l_extendedprice:decimal(15,2),l_discount:decimal(15,2)>
+                                    :     :     +- BroadcastQueryStage 2
+                                    :     :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false], input[1, bigint, false]),false), [plan_id=2173]
+                                    :     :           +- *(3) Filter (isnotnull(s_suppkey#401L) AND isnotnull(s_nationkey#404L))
+                                    :     :              +- *(3) ColumnarToRow
+                                    :     :                 +- FileScan parquet spark_catalog.tpch_sf1_parquet.supplier[s_suppkey#401L,s_nationkey#404L] Batched: true, DataFilters: [isnotnull(s_suppkey#401L), isnotnull(s_nationkey#404L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/supplier], PartitionFilters: [], PushedFilters: [IsNotNull(s_suppkey), IsNotNull(s_nationkey)], ReadSchema: struct<s_suppkey:bigint,s_nationkey:bigint>
+                                    :     +- BroadcastQueryStage 3
+                                    :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=2190]
+                                    :           +- *(4) Filter (isnotnull(n_nationkey#408L) AND isnotnull(n_regionkey#410L))
+                                    :              +- *(4) ColumnarToRow
+                                    :                 +- FileScan parquet spark_catalog.tpch_sf1_parquet.nation[n_nationkey#408L,n_name#409,n_regionkey#410L] Batched: true, DataFilters: [isnotnull(n_nationkey#408L), isnotnull(n_regionkey#410L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/nation], PartitionFilters: [], PushedFilters: [IsNotNull(n_nationkey), IsNotNull(n_regionkey)], ReadSchema: struct<n_nationkey:bigint,n_name:string,n_regionkey:bigint>
+                                    +- BroadcastQueryStage 4
+                                       +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=2209]
+                                          +- *(5) Project [r_regionkey#412L]
+                                             +- *(5) Filter ((isnotnull(r_name#413) AND (r_name#413 = ASIA)) AND isnotnull(r_regionkey#412L))
+                                                +- *(5) ColumnarToRow
+                                                   +- FileScan parquet spark_catalog.tpch_sf1_parquet.region[r_regionkey#412L,r_name#413] Batched: true, DataFilters: [isnotnull(r_name#413), (r_name#413 = ASIA), isnotnull(r_regionkey#412L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/region], PartitionFilters: [], PushedFilters: [IsNotNull(r_name), EqualTo(r_name,ASIA), IsNotNull(r_regionkey)], ReadSchema: struct<r_regionkey:bigint,r_name:string>
++- == Initial Plan ==
+   Sort [revenue#383 DESC NULLS LAST], true, 0
+   +- Exchange rangepartitioning(revenue#383 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=2075]
+      +- HashAggregate(keys=[n_name#409], functions=[sum((l_extendedprice#278 * (1 - l_discount#279)))], output=[n_name#409, revenue#383])
+         +- Exchange hashpartitioning(n_name#409, 200), ENSURE_REQUIREMENTS, [plan_id=2072]
+            +- HashAggregate(keys=[n_name#409], functions=[partial_sum((l_extendedprice#278 * (1 - l_discount#279)))], output=[n_name#409, sum#423, isEmpty#424])
+               +- Project [l_extendedprice#278, l_discount#279, n_name#409]
+                  +- BroadcastHashJoin [n_regionkey#410L], [r_regionkey#412L], Inner, BuildRight, false
+                     :- Project [l_extendedprice#278, l_discount#279, n_name#409, n_regionkey#410L]
+                     :  +- BroadcastHashJoin [s_nationkey#404L], [n_nationkey#408L], Inner, BuildRight, false
+                     :     :- Project [l_extendedprice#278, l_discount#279, s_nationkey#404L]
+                     :     :  +- BroadcastHashJoin [l_suppkey#275L, c_nationkey#387L], [s_suppkey#401L, s_nationkey#404L], Inner, BuildRight, false
+                     :     :     :- Project [c_nationkey#387L, l_suppkey#275L, l_extendedprice#278, l_discount#279]
+                     :     :     :  +- BroadcastHashJoin [o_orderkey#392L], [l_orderkey#273L], Inner, BuildRight, false
+                     :     :     :     :- Project [c_nationkey#387L, o_orderkey#392L]
+                     :     :     :     :  +- BroadcastHashJoin [c_custkey#384L], [o_custkey#393L], Inner, BuildLeft, false
+                     :     :     :     :     :- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=2051]
+                     :     :     :     :     :  +- Filter (isnotnull(c_custkey#384L) AND isnotnull(c_nationkey#387L))
+                     :     :     :     :     :     +- FileScan parquet spark_catalog.tpch_sf1_parquet.customer[c_custkey#384L,c_nationkey#387L] Batched: true, DataFilters: [isnotnull(c_custkey#384L), isnotnull(c_nationkey#387L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey), IsNotNull(c_nationkey)], ReadSchema: struct<c_custkey:bigint,c_nationkey:bigint>
+                     :     :     :     :     +- Project [o_orderkey#392L, o_custkey#393L]
+                     :     :     :     :        +- Filter ((((isnotnull(o_orderdate#396) AND (o_orderdate#396 >= 1994-01-01)) AND (o_orderdate#396 < 1995-01-01)) AND isnotnull(o_custkey#393L)) AND isnotnull(o_orderkey#392L))
+                     :     :     :     :           +- FileScan parquet spark_catalog.tpch_sf1_parquet.orders[o_orderkey#392L,o_custkey#393L,o_orderdate#396] Batched: true, DataFilters: [isnotnull(o_orderdate#396), (o_orderdate#396 >= 1994-01-01), (o_orderdate#396 < 1995-01-01), isn..., Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1994-01-01), LessThan(o_orderdate,1995-01..., ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_orderdate:date>
+                     :     :     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=2055]
+                     :     :     :        +- Filter (isnotnull(l_orderkey#273L) AND isnotnull(l_suppkey#275L))
+                     :     :     :           +- FileScan parquet spark_catalog.tpch_sf1_parquet.lineitem[l_orderkey#273L,l_suppkey#275L,l_extendedprice#278,l_discount#279] Batched: true, DataFilters: [isnotnull(l_orderkey#273L), isnotnull(l_suppkey#275L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey), IsNotNull(l_suppkey)], ReadSchema: struct<l_orderkey:bigint,l_suppkey:bigint,l_extendedprice:decimal(15,2),l_discount:decimal(15,2)>
+                     :     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false], input[1, bigint, false]),false), [plan_id=2059]
+                     :     :        +- Filter (isnotnull(s_suppkey#401L) AND isnotnull(s_nationkey#404L))
+                     :     :           +- FileScan parquet spark_catalog.tpch_sf1_parquet.supplier[s_suppkey#401L,s_nationkey#404L] Batched: true, DataFilters: [isnotnull(s_suppkey#401L), isnotnull(s_nationkey#404L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/supplier], PartitionFilters: [], PushedFilters: [IsNotNull(s_suppkey), IsNotNull(s_nationkey)], ReadSchema: struct<s_suppkey:bigint,s_nationkey:bigint>
+                     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=2063]
+                     :        +- Filter (isnotnull(n_nationkey#408L) AND isnotnull(n_regionkey#410L))
+                     :           +- FileScan parquet spark_catalog.tpch_sf1_parquet.nation[n_nationkey#408L,n_name#409,n_regionkey#410L] Batched: true, DataFilters: [isnotnull(n_nationkey#408L), isnotnull(n_regionkey#410L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/nation], PartitionFilters: [], PushedFilters: [IsNotNull(n_nationkey), IsNotNull(n_regionkey)], ReadSchema: struct<n_nationkey:bigint,n_name:string,n_regionkey:bigint>
+                     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=2067]
+                        +- Project [r_regionkey#412L]
+                           +- Filter ((isnotnull(r_name#413) AND (r_name#413 = ASIA)) AND isnotnull(r_regionkey#412L))
+                              +- FileScan parquet spark_catalog.tpch_sf1_parquet.region[r_regionkey#412L,r_name#413] Batched: true, DataFilters: [isnotnull(r_name#413), (r_name#413 = ASIA), isnotnull(r_regionkey#412L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf1_parquet.db/region], PartitionFilters: [], PushedFilters: [IsNotNull(r_name), EqualTo(r_name,ASIA), IsNotNull(r_regionkey)], ReadSchema: struct<r_regionkey:bigint,r_name:string>

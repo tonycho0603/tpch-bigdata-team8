@@ -1,0 +1,90 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 9
+   +- *(9) Sort [revenue#127 DESC NULLS LAST], true, 0
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 8
+            +- Exchange rangepartitioning(revenue#127 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=981]
+               +- *(8) HashAggregate(keys=[n_name#156], functions=[sum((l_extendedprice#14 * (1 - l_discount#15)))], output=[n_name#156, revenue#127])
+                  +- AQEShuffleRead coalesced
+                     +- ShuffleQueryStage 7
+                        +- Exchange hashpartitioning(n_name#156, 200), ENSURE_REQUIREMENTS, [plan_id=933]
+                           +- *(7) HashAggregate(keys=[n_name#156], functions=[partial_sum((l_extendedprice#14 * (1 - l_discount#15)))], output=[n_name#156, sum#172, isEmpty#173])
+                              +- *(7) Project [l_extendedprice#14, l_discount#15, n_name#156]
+                                 +- *(7) BroadcastHashJoin [n_regionkey#157L], [r_regionkey#160L], Inner, BuildRight, false
+                                    :- *(7) Project [l_extendedprice#14, l_discount#15, n_name#156, n_regionkey#157L]
+                                    :  +- *(7) BroadcastHashJoin [s_nationkey#150L], [n_nationkey#155L], Inner, BuildRight, false
+                                    :     :- *(7) Project [l_extendedprice#14, l_discount#15, s_nationkey#150L]
+                                    :     :  +- *(7) BroadcastHashJoin [l_suppkey#11L, c_nationkey#131L], [s_suppkey#147L, s_nationkey#150L], Inner, BuildRight, false
+                                    :     :     :- *(7) Project [c_nationkey#131L, l_suppkey#11L, l_extendedprice#14, l_discount#15]
+                                    :     :     :  +- *(7) BroadcastHashJoin [o_orderkey#137L], [l_orderkey#9L], Inner, BuildLeft, false
+                                    :     :     :     :- BroadcastQueryStage 6
+                                    :     :     :     :  +- BroadcastExchange HashedRelationBroadcastMode(List(input[1, bigint, true]),false), [plan_id=810]
+                                    :     :     :     :     +- AQEShuffleRead local
+                                    :     :     :     :        +- ShuffleQueryStage 5
+                                    :     :     :     :           +- Exchange hashpartitioning(o_orderkey#137L, 200), ENSURE_REQUIREMENTS, [plan_id=697]
+                                    :     :     :     :              +- *(6) Project [c_nationkey#131L, o_orderkey#137L]
+                                    :     :     :     :                 +- *(6) BroadcastHashJoin [c_custkey#128L], [o_custkey#138L], Inner, BuildLeft, false
+                                    :     :     :     :                    :- BroadcastQueryStage 0
+                                    :     :     :     :                    :  +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=303]
+                                    :     :     :     :                    :     +- *(1) Filter (isnotnull(c_custkey#128L) AND isnotnull(c_nationkey#131L))
+                                    :     :     :     :                    :        +- FileScan csv spark_catalog.tpch_sf1_text.customer[c_custkey#128L,c_nationkey#131L] Batched: false, DataFilters: [isnotnull(c_custkey#128L), isnotnull(c_nationkey#131L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey), IsNotNull(c_nationkey)], ReadSchema: struct<c_custkey:bigint,c_nationkey:bigint>
+                                    :     :     :     :                    +- *(6) Project [o_orderkey#137L, o_custkey#138L]
+                                    :     :     :     :                       +- *(6) Filter ((((isnotnull(o_orderdate#141) AND (o_orderdate#141 >= 1994-01-01)) AND (o_orderdate#141 < 1995-01-01)) AND isnotnull(o_custkey#138L)) AND isnotnull(o_orderkey#137L))
+                                    :     :     :     :                          +- FileScan csv spark_catalog.tpch_sf1_text.orders[o_orderkey#137L,o_custkey#138L,o_orderdate#141] Batched: false, DataFilters: [isnotnull(o_orderdate#141), (o_orderdate#141 >= 1994-01-01), (o_orderdate#141 < 1995-01-01), isn..., Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1994-01-01), LessThan(o_orderdate,1995-01..., ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_orderdate:date>
+                                    :     :     :     +- AQEShuffleRead local
+                                    :     :     :        +- ShuffleQueryStage 1
+                                    :     :     :           +- Exchange hashpartitioning(l_orderkey#9L, 200), ENSURE_REQUIREMENTS, [plan_id=317]
+                                    :     :     :              +- *(2) Filter (isnotnull(l_orderkey#9L) AND isnotnull(l_suppkey#11L))
+                                    :     :     :                 +- FileScan csv spark_catalog.tpch_sf1_text.lineitem[l_orderkey#9L,l_suppkey#11L,l_extendedprice#14,l_discount#15] Batched: false, DataFilters: [isnotnull(l_orderkey#9L), isnotnull(l_suppkey#11L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey), IsNotNull(l_suppkey)], ReadSchema: struct<l_orderkey:bigint,l_suppkey:bigint,l_extendedprice:decimal(15,2),l_discount:decimal(15,2)>
+                                    :     :     +- BroadcastQueryStage 2
+                                    :     :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false], input[1, bigint, false]),false), [plan_id=331]
+                                    :     :           +- *(3) Filter (isnotnull(s_suppkey#147L) AND isnotnull(s_nationkey#150L))
+                                    :     :              +- FileScan csv spark_catalog.tpch_sf1_text.supplier[s_suppkey#147L,s_nationkey#150L] Batched: false, DataFilters: [isnotnull(s_suppkey#147L), isnotnull(s_nationkey#150L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/supplier], PartitionFilters: [], PushedFilters: [IsNotNull(s_suppkey), IsNotNull(s_nationkey)], ReadSchema: struct<s_suppkey:bigint,s_nationkey:bigint>
+                                    :     +- BroadcastQueryStage 3
+                                    :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=343]
+                                    :           +- *(4) Filter (isnotnull(n_nationkey#155L) AND isnotnull(n_regionkey#157L))
+                                    :              +- FileScan csv spark_catalog.tpch_sf1_text.nation[n_nationkey#155L,n_name#156,n_regionkey#157L] Batched: false, DataFilters: [isnotnull(n_nationkey#155L), isnotnull(n_regionkey#157L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/nation], PartitionFilters: [], PushedFilters: [IsNotNull(n_nationkey), IsNotNull(n_regionkey)], ReadSchema: struct<n_nationkey:bigint,n_name:string,n_regionkey:bigint>
+                                    +- BroadcastQueryStage 4
+                                       +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=356]
+                                          +- *(5) Project [r_regionkey#160L]
+                                             +- *(5) Filter ((isnotnull(r_name#161) AND (r_name#161 = ASIA)) AND isnotnull(r_regionkey#160L))
+                                                +- FileScan csv spark_catalog.tpch_sf1_text.region[r_regionkey#160L,r_name#161] Batched: false, DataFilters: [isnotnull(r_name#161), (r_name#161 = ASIA), isnotnull(r_regionkey#160L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/region], PartitionFilters: [], PushedFilters: [IsNotNull(r_name), EqualTo(r_name,ASIA), IsNotNull(r_regionkey)], ReadSchema: struct<r_regionkey:bigint,r_name:string>
++- == Initial Plan ==
+   Sort [revenue#127 DESC NULLS LAST], true, 0
+   +- Exchange rangepartitioning(revenue#127 DESC NULLS LAST, 200), ENSURE_REQUIREMENTS, [plan_id=236]
+      +- HashAggregate(keys=[n_name#156], functions=[sum((l_extendedprice#14 * (1 - l_discount#15)))], output=[n_name#156, revenue#127])
+         +- Exchange hashpartitioning(n_name#156, 200), ENSURE_REQUIREMENTS, [plan_id=233]
+            +- HashAggregate(keys=[n_name#156], functions=[partial_sum((l_extendedprice#14 * (1 - l_discount#15)))], output=[n_name#156, sum#172, isEmpty#173])
+               +- Project [l_extendedprice#14, l_discount#15, n_name#156]
+                  +- BroadcastHashJoin [n_regionkey#157L], [r_regionkey#160L], Inner, BuildRight, false
+                     :- Project [l_extendedprice#14, l_discount#15, n_name#156, n_regionkey#157L]
+                     :  +- BroadcastHashJoin [s_nationkey#150L], [n_nationkey#155L], Inner, BuildRight, false
+                     :     :- Project [l_extendedprice#14, l_discount#15, s_nationkey#150L]
+                     :     :  +- BroadcastHashJoin [l_suppkey#11L, c_nationkey#131L], [s_suppkey#147L, s_nationkey#150L], Inner, BuildRight, false
+                     :     :     :- Project [c_nationkey#131L, l_suppkey#11L, l_extendedprice#14, l_discount#15]
+                     :     :     :  +- SortMergeJoin [o_orderkey#137L], [l_orderkey#9L], Inner
+                     :     :     :     :- Sort [o_orderkey#137L ASC NULLS FIRST], false, 0
+                     :     :     :     :  +- Exchange hashpartitioning(o_orderkey#137L, 200), ENSURE_REQUIREMENTS, [plan_id=213]
+                     :     :     :     :     +- Project [c_nationkey#131L, o_orderkey#137L]
+                     :     :     :     :        +- BroadcastHashJoin [c_custkey#128L], [o_custkey#138L], Inner, BuildLeft, false
+                     :     :     :     :           :- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=208]
+                     :     :     :     :           :  +- Filter (isnotnull(c_custkey#128L) AND isnotnull(c_nationkey#131L))
+                     :     :     :     :           :     +- FileScan csv spark_catalog.tpch_sf1_text.customer[c_custkey#128L,c_nationkey#131L] Batched: false, DataFilters: [isnotnull(c_custkey#128L), isnotnull(c_nationkey#131L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey), IsNotNull(c_nationkey)], ReadSchema: struct<c_custkey:bigint,c_nationkey:bigint>
+                     :     :     :     :           +- Project [o_orderkey#137L, o_custkey#138L]
+                     :     :     :     :              +- Filter ((((isnotnull(o_orderdate#141) AND (o_orderdate#141 >= 1994-01-01)) AND (o_orderdate#141 < 1995-01-01)) AND isnotnull(o_custkey#138L)) AND isnotnull(o_orderkey#137L))
+                     :     :     :     :                 +- FileScan csv spark_catalog.tpch_sf1_text.orders[o_orderkey#137L,o_custkey#138L,o_orderdate#141] Batched: false, DataFilters: [isnotnull(o_orderdate#141), (o_orderdate#141 >= 1994-01-01), (o_orderdate#141 < 1995-01-01), isn..., Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_orderdate), GreaterThanOrEqual(o_orderdate,1994-01-01), LessThan(o_orderdate,1995-01..., ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_orderdate:date>
+                     :     :     :     +- Sort [l_orderkey#9L ASC NULLS FIRST], false, 0
+                     :     :     :        +- Exchange hashpartitioning(l_orderkey#9L, 200), ENSURE_REQUIREMENTS, [plan_id=214]
+                     :     :     :           +- Filter (isnotnull(l_orderkey#9L) AND isnotnull(l_suppkey#11L))
+                     :     :     :              +- FileScan csv spark_catalog.tpch_sf1_text.lineitem[l_orderkey#9L,l_suppkey#11L,l_extendedprice#14,l_discount#15] Batched: false, DataFilters: [isnotnull(l_orderkey#9L), isnotnull(l_suppkey#11L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey), IsNotNull(l_suppkey)], ReadSchema: struct<l_orderkey:bigint,l_suppkey:bigint,l_extendedprice:decimal(15,2),l_discount:decimal(15,2)>
+                     :     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false], input[1, bigint, false]),false), [plan_id=220]
+                     :     :        +- Filter (isnotnull(s_suppkey#147L) AND isnotnull(s_nationkey#150L))
+                     :     :           +- FileScan csv spark_catalog.tpch_sf1_text.supplier[s_suppkey#147L,s_nationkey#150L] Batched: false, DataFilters: [isnotnull(s_suppkey#147L), isnotnull(s_nationkey#150L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/supplier], PartitionFilters: [], PushedFilters: [IsNotNull(s_suppkey), IsNotNull(s_nationkey)], ReadSchema: struct<s_suppkey:bigint,s_nationkey:bigint>
+                     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=224]
+                     :        +- Filter (isnotnull(n_nationkey#155L) AND isnotnull(n_regionkey#157L))
+                     :           +- FileScan csv spark_catalog.tpch_sf1_text.nation[n_nationkey#155L,n_name#156,n_regionkey#157L] Batched: false, DataFilters: [isnotnull(n_nationkey#155L), isnotnull(n_regionkey#157L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/nation], PartitionFilters: [], PushedFilters: [IsNotNull(n_nationkey), IsNotNull(n_regionkey)], ReadSchema: struct<n_nationkey:bigint,n_name:string,n_regionkey:bigint>
+                     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=228]
+                        +- Project [r_regionkey#160L]
+                           +- Filter ((isnotnull(r_name#161) AND (r_name#161 = ASIA)) AND isnotnull(r_regionkey#160L))
+                              +- FileScan csv spark_catalog.tpch_sf1_text.region[r_regionkey#160L,r_name#161] Batched: false, DataFilters: [isnotnull(r_name#161), (r_name#161 = ASIA), isnotnull(r_regionkey#160L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf1/region], PartitionFilters: [], PushedFilters: [IsNotNull(r_name), EqualTo(r_name,ASIA), IsNotNull(r_regionkey)], ReadSchema: struct<r_regionkey:bigint,r_name:string>

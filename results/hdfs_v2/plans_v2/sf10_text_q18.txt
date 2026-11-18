@@ -1,0 +1,79 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 6
+   +- TakeOrderedAndProject(limit=100, orderBy=[o_totalprice#140 DESC NULLS LAST,o_orderdate#141 ASC NULLS FIRST], output=[c_name#129,c_custkey#128L,o_orderkey#137L,o_orderdate#141,o_totalprice#140,sum_qty#208])
+      +- *(12) HashAggregate(keys=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140], functions=[sum(l_quantity#13)], output=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140, sum_qty#208])
+         +- *(12) HashAggregate(keys=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140], functions=[partial_sum(l_quantity#13)], output=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140, sum#232, isEmpty#233])
+            +- *(12) Project [c_custkey#128L, c_name#129, o_orderkey#137L, o_totalprice#140, o_orderdate#141, l_quantity#13]
+               +- *(12) SortMergeJoin [o_orderkey#137L], [l_orderkey#9L], Inner
+                  :- *(8) Project [c_custkey#128L, c_name#129, o_orderkey#137L, o_totalprice#140, o_orderdate#141]
+                  :  +- *(8) BroadcastHashJoin [c_custkey#128L], [o_custkey#138L], Inner, BuildLeft, false
+                  :     :- BroadcastQueryStage 0
+                  :     :  +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=1214]
+                  :     :     +- *(1) Filter isnotnull(c_custkey#128L)
+                  :     :        +- FileScan csv spark_catalog.tpch_sf10_text.customer[c_custkey#128L,c_name#129] Batched: false, DataFilters: [isnotnull(c_custkey#128L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_name:string>
+                  :     +- *(8) SortMergeJoin [o_orderkey#137L], [l_orderkey#212L], LeftSemi
+                  :        :- *(6) Sort [o_orderkey#137L ASC NULLS FIRST], false, 0
+                  :        :  +- AQEShuffleRead coalesced
+                  :        :     +- ShuffleQueryStage 1
+                  :        :        +- Exchange hashpartitioning(o_orderkey#137L, 200), ENSURE_REQUIREMENTS, [plan_id=1229]
+                  :        :           +- *(2) Filter (isnotnull(o_custkey#138L) AND isnotnull(o_orderkey#137L))
+                  :        :              +- FileScan csv spark_catalog.tpch_sf10_text.orders[o_orderkey#137L,o_custkey#138L,o_totalprice#140,o_orderdate#141] Batched: false, DataFilters: [isnotnull(o_custkey#138L), isnotnull(o_orderkey#137L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey), IsNotNull(o_orderkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_totalprice:decimal(15,2),o_orderdate:date>
+                  :        +- *(7) Sort [l_orderkey#212L ASC NULLS FIRST], false, 0
+                  :           +- *(7) Project [l_orderkey#212L]
+                  :              +- *(7) Filter (isnotnull(sum(l_quantity#13)#211) AND (sum(l_quantity#13)#211 > 300.00))
+                  :                 +- *(7) HashAggregate(keys=[l_orderkey#212L], functions=[sum(l_quantity#216)], output=[l_orderkey#212L, sum(l_quantity#13)#211])
+                  :                    +- AQEShuffleRead coalesced
+                  :                       +- ShuffleQueryStage 2
+                  :                          +- Exchange hashpartitioning(l_orderkey#212L, 200), ENSURE_REQUIREMENTS, [plan_id=1246]
+                  :                             +- *(3) HashAggregate(keys=[l_orderkey#212L], functions=[partial_sum(l_quantity#216)], output=[l_orderkey#212L, sum#236, isEmpty#237])
+                  :                                +- FileScan csv spark_catalog.tpch_sf10_text.lineitem[l_orderkey#212L,l_quantity#216] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/lineitem], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+                  +- *(11) SortMergeJoin [l_orderkey#9L], [l_orderkey#212L], LeftSemi
+                     :- *(9) Sort [l_orderkey#9L ASC NULLS FIRST], false, 0
+                     :  +- AQEShuffleRead coalesced
+                     :     +- ShuffleQueryStage 3
+                     :        +- Exchange hashpartitioning(l_orderkey#9L, 200), ENSURE_REQUIREMENTS, [plan_id=1269]
+                     :           +- *(4) Filter isnotnull(l_orderkey#9L)
+                     :              +- FileScan csv spark_catalog.tpch_sf10_text.lineitem[l_orderkey#9L,l_quantity#13] Batched: false, DataFilters: [isnotnull(l_orderkey#9L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+                     +- *(10) Sort [l_orderkey#212L ASC NULLS FIRST], false, 0
+                        +- *(10) Project [l_orderkey#212L]
+                           +- *(10) Filter (isnotnull(sum(l_quantity#13)#211) AND (sum(l_quantity#13)#211 > 300.00))
+                              +- *(10) HashAggregate(keys=[l_orderkey#212L], functions=[sum(l_quantity#216)], output=[l_orderkey#212L, sum(l_quantity#13)#211])
+                                 +- AQEShuffleRead coalesced
+                                    +- ShuffleQueryStage 5
+                                       +- ReusedExchange [l_orderkey#212L, sum#236, isEmpty#237], Exchange hashpartitioning(l_orderkey#212L, 200), ENSURE_REQUIREMENTS, [plan_id=1246]
++- == Initial Plan ==
+   TakeOrderedAndProject(limit=100, orderBy=[o_totalprice#140 DESC NULLS LAST,o_orderdate#141 ASC NULLS FIRST], output=[c_name#129,c_custkey#128L,o_orderkey#137L,o_orderdate#141,o_totalprice#140,sum_qty#208])
+   +- HashAggregate(keys=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140], functions=[sum(l_quantity#13)], output=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140, sum_qty#208])
+      +- HashAggregate(keys=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140], functions=[partial_sum(l_quantity#13)], output=[c_name#129, c_custkey#128L, o_orderkey#137L, o_orderdate#141, o_totalprice#140, sum#232, isEmpty#233])
+         +- Project [c_custkey#128L, c_name#129, o_orderkey#137L, o_totalprice#140, o_orderdate#141, l_quantity#13]
+            +- SortMergeJoin [o_orderkey#137L], [l_orderkey#9L], Inner
+               :- Project [c_custkey#128L, c_name#129, o_orderkey#137L, o_totalprice#140, o_orderdate#141]
+               :  +- BroadcastHashJoin [c_custkey#128L], [o_custkey#138L], Inner, BuildLeft, false
+               :     :- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=1188]
+               :     :  +- Filter isnotnull(c_custkey#128L)
+               :     :     +- FileScan csv spark_catalog.tpch_sf10_text.customer[c_custkey#128L,c_name#129] Batched: false, DataFilters: [isnotnull(c_custkey#128L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_name:string>
+               :     +- SortMergeJoin [o_orderkey#137L], [l_orderkey#212L], LeftSemi
+               :        :- Sort [o_orderkey#137L ASC NULLS FIRST], false, 0
+               :        :  +- Exchange hashpartitioning(o_orderkey#137L, 200), ENSURE_REQUIREMENTS, [plan_id=1183]
+               :        :     +- Filter (isnotnull(o_custkey#138L) AND isnotnull(o_orderkey#137L))
+               :        :        +- FileScan csv spark_catalog.tpch_sf10_text.orders[o_orderkey#137L,o_custkey#138L,o_totalprice#140,o_orderdate#141] Batched: false, DataFilters: [isnotnull(o_custkey#138L), isnotnull(o_orderkey#137L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey), IsNotNull(o_orderkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_totalprice:decimal(15,2),o_orderdate:date>
+               :        +- Sort [l_orderkey#212L ASC NULLS FIRST], false, 0
+               :           +- Project [l_orderkey#212L]
+               :              +- Filter (isnotnull(sum(l_quantity#13)#211) AND (sum(l_quantity#13)#211 > 300.00))
+               :                 +- HashAggregate(keys=[l_orderkey#212L], functions=[sum(l_quantity#216)], output=[l_orderkey#212L, sum(l_quantity#13)#211])
+               :                    +- Exchange hashpartitioning(l_orderkey#212L, 200), ENSURE_REQUIREMENTS, [plan_id=1177]
+               :                       +- HashAggregate(keys=[l_orderkey#212L], functions=[partial_sum(l_quantity#216)], output=[l_orderkey#212L, sum#236, isEmpty#237])
+               :                          +- FileScan csv spark_catalog.tpch_sf10_text.lineitem[l_orderkey#212L,l_quantity#216] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/lineitem], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+               +- SortMergeJoin [l_orderkey#9L], [l_orderkey#212L], LeftSemi
+                  :- Sort [l_orderkey#9L ASC NULLS FIRST], false, 0
+                  :  +- Exchange hashpartitioning(l_orderkey#9L, 200), ENSURE_REQUIREMENTS, [plan_id=1197]
+                  :     +- Filter isnotnull(l_orderkey#9L)
+                  :        +- FileScan csv spark_catalog.tpch_sf10_text.lineitem[l_orderkey#9L,l_quantity#13] Batched: false, DataFilters: [isnotnull(l_orderkey#9L)], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+                  +- Sort [l_orderkey#212L ASC NULLS FIRST], false, 0
+                     +- Project [l_orderkey#212L]
+                        +- Filter (isnotnull(sum(l_quantity#13)#211) AND (sum(l_quantity#13)#211 > 300.00))
+                           +- HashAggregate(keys=[l_orderkey#212L], functions=[sum(l_quantity#216)], output=[l_orderkey#212L, sum(l_quantity#13)#211])
+                              +- Exchange hashpartitioning(l_orderkey#212L, 200), ENSURE_REQUIREMENTS, [plan_id=1191]
+                                 +- HashAggregate(keys=[l_orderkey#212L], functions=[partial_sum(l_quantity#216)], output=[l_orderkey#212L, sum#236, isEmpty#237])
+                                    +- FileScan csv spark_catalog.tpch_sf10_text.lineitem[l_orderkey#212L,l_quantity#216] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/tpch/sf10/lineitem], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>

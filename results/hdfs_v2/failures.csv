@@ -1,0 +1,7 @@
+timestamp,tag,args
+2026-10-28T22:35:12,emem2g,"--sf 100 --layout parquet --queries q18 --runs 3 --conf spark.executor.cores=4 --conf spark.cores.max=16 --conf spark.executor.memory=2g"
+2026-10-28T22:43:39,emem2g,"--sf 100 --layout text --queries q18 --runs 3 --conf spark.executor.cores=4 --conf spark.cores.max=16 --conf spark.executor.memory=2g"
+2026-10-28T23:14:27,emem2g_retry1,"2g parquet q18"
+2026-10-28T23:18:31,emem2g_retry1,"2g text q18"
+2026-10-28T23:20:03,emem2g_retry2,"2g parquet q18"
+2026-10-28T23:24:29,emem2g_retry2,"2g text q18"

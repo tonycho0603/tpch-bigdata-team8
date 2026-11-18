@@ -1,0 +1,25 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 2
+   +- *(3) Sort [l_returnflag#290 ASC NULLS FIRST, l_linestatus#291 ASC NULLS FIRST], true, 0
+      +- AQEShuffleRead coalesced
+         +- ShuffleQueryStage 1
+            +- Exchange rangepartitioning(l_returnflag#290 ASC NULLS FIRST, l_linestatus#291 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=2116]
+               +- *(2) HashAggregate(keys=[l_returnflag#290, l_linestatus#291], functions=[sum(l_quantity#286), sum(l_extendedprice#287), sum((l_extendedprice#287 * (1 - l_discount#288))), sum(((l_extendedprice#287 * (1 - l_discount#288)) * (1 + l_tax#289))), avg(l_quantity#286), avg(l_extendedprice#287), avg(l_discount#288), count(1)], output=[l_returnflag#290, l_linestatus#291, sum_qty#273, sum_base_price#274, sum_disc_price#275, sum_charge#276, avg_qty#277, avg_price#278, avg_disc#279, count_order#280L])
+                  +- AQEShuffleRead coalesced
+                     +- ShuffleQueryStage 0
+                        +- Exchange hashpartitioning(l_returnflag#290, l_linestatus#291, 200), ENSURE_REQUIREMENTS, [plan_id=2084]
+                           +- *(1) HashAggregate(keys=[l_returnflag#290, l_linestatus#291], functions=[partial_sum(l_quantity#286), partial_sum(l_extendedprice#287), partial_sum((l_extendedprice#287 * (1 - l_discount#288))), partial_sum(((l_extendedprice#287 * (1 - l_discount#288)) * (1 + l_tax#289))), partial_avg(l_quantity#286), partial_avg(l_extendedprice#287), partial_avg(l_discount#288), partial_count(1)], output=[l_returnflag#290, l_linestatus#291, sum#321, isEmpty#322, sum#323, isEmpty#324, sum#325, isEmpty#326, sum#327, isEmpty#328, sum#329, count#330L, sum#331, count#332L, sum#333, count#334L, count#335L])
+                              +- *(1) Project [l_quantity#286, l_extendedprice#287, l_discount#288, l_tax#289, l_returnflag#290, l_linestatus#291]
+                                 +- *(1) Filter (isnotnull(l_shipdate#292) AND (l_shipdate#292 <= 1998-09-02))
+                                    +- *(1) ColumnarToRow
+                                       +- FileScan parquet spark_catalog.tpch_sf30_parquet.lineitem[l_quantity#286,l_extendedprice#287,l_discount#288,l_tax#289,l_returnflag#290,l_linestatus#291,l_shipdate#292] Batched: true, DataFilters: [isnotnull(l_shipdate#292), (l_shipdate#292 <= 1998-09-02)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf30_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_shipdate), LessThanOrEqual(l_shipdate,1998-09-02)], ReadSchema: struct<l_quantity:decimal(15,2),l_extendedprice:decimal(15,2),l_discount:decimal(15,2),l_tax:deci...
++- == Initial Plan ==
+   Sort [l_returnflag#290 ASC NULLS FIRST, l_linestatus#291 ASC NULLS FIRST], true, 0
+   +- Exchange rangepartitioning(l_returnflag#290 ASC NULLS FIRST, l_linestatus#291 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=2058]
+      +- HashAggregate(keys=[l_returnflag#290, l_linestatus#291], functions=[sum(l_quantity#286), sum(l_extendedprice#287), sum((l_extendedprice#287 * (1 - l_discount#288))), sum(((l_extendedprice#287 * (1 - l_discount#288)) * (1 + l_tax#289))), avg(l_quantity#286), avg(l_extendedprice#287), avg(l_discount#288), count(1)], output=[l_returnflag#290, l_linestatus#291, sum_qty#273, sum_base_price#274, sum_disc_price#275, sum_charge#276, avg_qty#277, avg_price#278, avg_disc#279, count_order#280L])
+         +- Exchange hashpartitioning(l_returnflag#290, l_linestatus#291, 200), ENSURE_REQUIREMENTS, [plan_id=2055]
+            +- HashAggregate(keys=[l_returnflag#290, l_linestatus#291], functions=[partial_sum(l_quantity#286), partial_sum(l_extendedprice#287), partial_sum((l_extendedprice#287 * (1 - l_discount#288))), partial_sum(((l_extendedprice#287 * (1 - l_discount#288)) * (1 + l_tax#289))), partial_avg(l_quantity#286), partial_avg(l_extendedprice#287), partial_avg(l_discount#288), partial_count(1)], output=[l_returnflag#290, l_linestatus#291, sum#321, isEmpty#322, sum#323, isEmpty#324, sum#325, isEmpty#326, sum#327, isEmpty#328, sum#329, count#330L, sum#331, count#332L, sum#333, count#334L, count#335L])
+               +- Project [l_quantity#286, l_extendedprice#287, l_discount#288, l_tax#289, l_returnflag#290, l_linestatus#291]
+                  +- Filter (isnotnull(l_shipdate#292) AND (l_shipdate#292 <= 1998-09-02))
+                     +- FileScan parquet spark_catalog.tpch_sf30_parquet.lineitem[l_quantity#286,l_extendedprice#287,l_discount#288,l_tax#289,l_returnflag#290,l_linestatus#291,l_shipdate#292] Batched: true, DataFilters: [isnotnull(l_shipdate#292), (l_shipdate#292 <= 1998-09-02)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf30_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_shipdate), LessThanOrEqual(l_shipdate,1998-09-02)], ReadSchema: struct<l_quantity:decimal(15,2),l_extendedprice:decimal(15,2),l_discount:decimal(15,2),l_tax:deci...

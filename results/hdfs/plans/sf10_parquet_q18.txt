@@ -1,0 +1,99 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   ResultQueryStage 10
+   +- TakeOrderedAndProject(limit=100, orderBy=[o_totalprice#385 DESC NULLS LAST,o_orderdate#386 ASC NULLS FIRST], output=[c_name#375,c_custkey#374L,o_orderkey#382L,o_orderdate#386,o_totalprice#385,sum_qty#427])
+      +- *(12) HashAggregate(keys=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385], functions=[sum(l_quantity#267)], output=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385, sum_qty#427])
+         +- *(12) HashAggregate(keys=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385], functions=[partial_sum(l_quantity#267)], output=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385, sum#450, isEmpty#451])
+            +- *(12) Project [c_custkey#374L, c_name#375, o_orderkey#382L, o_totalprice#385, o_orderdate#386, l_quantity#267]
+               +- *(12) BroadcastHashJoin [o_orderkey#382L], [l_orderkey#263L], Inner, BuildLeft, false
+                  :- BroadcastQueryStage 9
+                  :  +- BroadcastExchange HashedRelationBroadcastMode(List(input[2, bigint, true]),false), [plan_id=3948]
+                  :     +- AQEShuffleRead local
+                  :        +- ShuffleQueryStage 8
+                  :           +- Exchange hashpartitioning(o_orderkey#382L, 200), ENSURE_REQUIREMENTS, [plan_id=3889]
+                  :              +- *(9) Project [c_custkey#374L, c_name#375, o_orderkey#382L, o_totalprice#385, o_orderdate#386]
+                  :                 +- *(9) BroadcastHashJoin [c_custkey#374L], [o_custkey#383L], Inner, BuildRight, false
+                  :                    :- AQEShuffleRead local
+                  :                    :  +- ShuffleQueryStage 0
+                  :                    :     +- Exchange hashpartitioning(c_custkey#374L, 200), ENSURE_REQUIREMENTS, [plan_id=3280]
+                  :                    :        +- *(1) Filter isnotnull(c_custkey#374L)
+                  :                    :           +- *(1) ColumnarToRow
+                  :                    :              +- FileScan parquet spark_catalog.tpch_sf10_parquet.customer[c_custkey#374L,c_name#375] Batched: true, DataFilters: [isnotnull(c_custkey#374L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_name:string>
+                  :                    +- BroadcastQueryStage 7
+                  :                       +- BroadcastExchange HashedRelationBroadcastMode(List(input[1, bigint, false]),false), [plan_id=3810]
+                  :                          +- AQEShuffleRead local
+                  :                             +- ShuffleQueryStage 6
+                  :                                +- Exchange hashpartitioning(o_custkey#383L, 200), ENSURE_REQUIREMENTS, [plan_id=3715]
+                  :                                   +- *(8) SortMergeJoin [o_orderkey#382L], [l_orderkey#431L], LeftSemi
+                  :                                      :- *(6) Sort [o_orderkey#382L ASC NULLS FIRST], false, 0
+                  :                                      :  +- AQEShuffleRead coalesced
+                  :                                      :     +- ShuffleQueryStage 1
+                  :                                      :        +- Exchange hashpartitioning(o_orderkey#382L, 200), ENSURE_REQUIREMENTS, [plan_id=3297]
+                  :                                      :           +- *(2) Filter (isnotnull(o_custkey#383L) AND isnotnull(o_orderkey#382L))
+                  :                                      :              +- *(2) ColumnarToRow
+                  :                                      :                 +- FileScan parquet spark_catalog.tpch_sf10_parquet.orders[o_orderkey#382L,o_custkey#383L,o_totalprice#385,o_orderdate#386] Batched: true, DataFilters: [isnotnull(o_custkey#383L), isnotnull(o_orderkey#382L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey), IsNotNull(o_orderkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_totalprice:decimal(15,2),o_orderdate:date>
+                  :                                      +- *(7) Sort [l_orderkey#431L ASC NULLS FIRST], false, 0
+                  :                                         +- *(7) Project [l_orderkey#431L]
+                  :                                            +- *(7) Filter (isnotnull(sum(l_quantity#267)#430) AND (sum(l_quantity#267)#430 > 300.00))
+                  :                                               +- *(7) HashAggregate(keys=[l_orderkey#431L], functions=[sum(l_quantity#435)], output=[l_orderkey#431L, sum(l_quantity#267)#430])
+                  :                                                  +- AQEShuffleRead coalesced
+                  :                                                     +- ShuffleQueryStage 2
+                  :                                                        +- Exchange hashpartitioning(l_orderkey#431L, 200), ENSURE_REQUIREMENTS, [plan_id=3314]
+                  :                                                           +- *(3) HashAggregate(keys=[l_orderkey#431L], functions=[partial_sum(l_quantity#435)], output=[l_orderkey#431L, sum#454, isEmpty#455])
+                  :                                                              +- *(3) ColumnarToRow
+                  :                                                                 +- FileScan parquet spark_catalog.tpch_sf10_parquet.lineitem[l_orderkey#431L,l_quantity#435] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+                  +- *(12) SortMergeJoin [l_orderkey#263L], [l_orderkey#431L], LeftSemi
+                     :- *(10) Sort [l_orderkey#263L ASC NULLS FIRST], false, 0
+                     :  +- AQEShuffleRead coalesced
+                     :     +- ShuffleQueryStage 3
+                     :        +- Exchange hashpartitioning(l_orderkey#263L, 200), ENSURE_REQUIREMENTS, [plan_id=3346]
+                     :           +- *(4) Filter isnotnull(l_orderkey#263L)
+                     :              +- *(4) ColumnarToRow
+                     :                 +- FileScan parquet spark_catalog.tpch_sf10_parquet.lineitem[l_orderkey#263L,l_quantity#267] Batched: true, DataFilters: [isnotnull(l_orderkey#263L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+                     +- *(11) Sort [l_orderkey#431L ASC NULLS FIRST], false, 0
+                        +- *(11) Project [l_orderkey#431L]
+                           +- *(11) Filter (isnotnull(sum(l_quantity#267)#430) AND (sum(l_quantity#267)#430 > 300.00))
+                              +- *(11) HashAggregate(keys=[l_orderkey#431L], functions=[sum(l_quantity#435)], output=[l_orderkey#431L, sum(l_quantity#267)#430])
+                                 +- AQEShuffleRead coalesced
+                                    +- ShuffleQueryStage 5
+                                       +- ReusedExchange [l_orderkey#431L, sum#454, isEmpty#455], Exchange hashpartitioning(l_orderkey#431L, 200), ENSURE_REQUIREMENTS, [plan_id=3314]
++- == Initial Plan ==
+   TakeOrderedAndProject(limit=100, orderBy=[o_totalprice#385 DESC NULLS LAST,o_orderdate#386 ASC NULLS FIRST], output=[c_name#375,c_custkey#374L,o_orderkey#382L,o_orderdate#386,o_totalprice#385,sum_qty#427])
+   +- HashAggregate(keys=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385], functions=[sum(l_quantity#267)], output=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385, sum_qty#427])
+      +- HashAggregate(keys=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385], functions=[partial_sum(l_quantity#267)], output=[c_name#375, c_custkey#374L, o_orderkey#382L, o_orderdate#386, o_totalprice#385, sum#450, isEmpty#451])
+         +- Project [c_custkey#374L, c_name#375, o_orderkey#382L, o_totalprice#385, o_orderdate#386, l_quantity#267]
+            +- SortMergeJoin [o_orderkey#382L], [l_orderkey#263L], Inner
+               :- Sort [o_orderkey#382L ASC NULLS FIRST], false, 0
+               :  +- Exchange hashpartitioning(o_orderkey#382L, 200), ENSURE_REQUIREMENTS, [plan_id=3227]
+               :     +- Project [c_custkey#374L, c_name#375, o_orderkey#382L, o_totalprice#385, o_orderdate#386]
+               :        +- SortMergeJoin [c_custkey#374L], [o_custkey#383L], Inner
+               :           :- Sort [c_custkey#374L ASC NULLS FIRST], false, 0
+               :           :  +- Exchange hashpartitioning(c_custkey#374L, 200), ENSURE_REQUIREMENTS, [plan_id=3209]
+               :           :     +- Filter isnotnull(c_custkey#374L)
+               :           :        +- FileScan parquet spark_catalog.tpch_sf10_parquet.customer[c_custkey#374L,c_name#375] Batched: true, DataFilters: [isnotnull(c_custkey#374L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/customer], PartitionFilters: [], PushedFilters: [IsNotNull(c_custkey)], ReadSchema: struct<c_custkey:bigint,c_name:string>
+               :           +- Sort [o_custkey#383L ASC NULLS FIRST], false, 0
+               :              +- Exchange hashpartitioning(o_custkey#383L, 200), ENSURE_REQUIREMENTS, [plan_id=3210]
+               :                 +- SortMergeJoin [o_orderkey#382L], [l_orderkey#431L], LeftSemi
+               :                    :- Sort [o_orderkey#382L ASC NULLS FIRST], false, 0
+               :                    :  +- Exchange hashpartitioning(o_orderkey#382L, 200), ENSURE_REQUIREMENTS, [plan_id=3203]
+               :                    :     +- Filter (isnotnull(o_custkey#383L) AND isnotnull(o_orderkey#382L))
+               :                    :        +- FileScan parquet spark_catalog.tpch_sf10_parquet.orders[o_orderkey#382L,o_custkey#383L,o_totalprice#385,o_orderdate#386] Batched: true, DataFilters: [isnotnull(o_custkey#383L), isnotnull(o_orderkey#382L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/orders], PartitionFilters: [], PushedFilters: [IsNotNull(o_custkey), IsNotNull(o_orderkey)], ReadSchema: struct<o_orderkey:bigint,o_custkey:bigint,o_totalprice:decimal(15,2),o_orderdate:date>
+               :                    +- Sort [l_orderkey#431L ASC NULLS FIRST], false, 0
+               :                       +- Project [l_orderkey#431L]
+               :                          +- Filter (isnotnull(sum(l_quantity#267)#430) AND (sum(l_quantity#267)#430 > 300.00))
+               :                             +- HashAggregate(keys=[l_orderkey#431L], functions=[sum(l_quantity#435)], output=[l_orderkey#431L, sum(l_quantity#267)#430])
+               :                                +- Exchange hashpartitioning(l_orderkey#431L, 200), ENSURE_REQUIREMENTS, [plan_id=3197]
+               :                                   +- HashAggregate(keys=[l_orderkey#431L], functions=[partial_sum(l_quantity#435)], output=[l_orderkey#431L, sum#454, isEmpty#455])
+               :                                      +- FileScan parquet spark_catalog.tpch_sf10_parquet.lineitem[l_orderkey#431L,l_quantity#435] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+               +- SortMergeJoin [l_orderkey#263L], [l_orderkey#431L], LeftSemi
+                  :- Sort [l_orderkey#263L ASC NULLS FIRST], false, 0
+                  :  +- Exchange hashpartitioning(l_orderkey#263L, 200), ENSURE_REQUIREMENTS, [plan_id=3221]
+                  :     +- Filter isnotnull(l_orderkey#263L)
+                  :        +- FileScan parquet spark_catalog.tpch_sf10_parquet.lineitem[l_orderkey#263L,l_quantity#267] Batched: true, DataFilters: [isnotnull(l_orderkey#263L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [IsNotNull(l_orderkey)], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>
+                  +- Sort [l_orderkey#431L ASC NULLS FIRST], false, 0
+                     +- Project [l_orderkey#431L]
+                        +- Filter (isnotnull(sum(l_quantity#267)#430) AND (sum(l_quantity#267)#430 > 300.00))
+                           +- HashAggregate(keys=[l_orderkey#431L], functions=[sum(l_quantity#435)], output=[l_orderkey#431L, sum(l_quantity#267)#430])
+                              +- Exchange hashpartitioning(l_orderkey#431L, 200), ENSURE_REQUIREMENTS, [plan_id=3215]
+                                 +- HashAggregate(keys=[l_orderkey#431L], functions=[partial_sum(l_quantity#435)], output=[l_orderkey#431L, sum#454, isEmpty#455])
+                                    +- FileScan parquet spark_catalog.tpch_sf10_parquet.lineitem[l_orderkey#431L,l_quantity#435] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[hdfs://localhost:9000/warehouse/tpch_sf10_parquet.db/lineitem], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<l_orderkey:bigint,l_quantity:decimal(15,2)>

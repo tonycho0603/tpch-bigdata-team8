@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!-- Single-node (pseudo-distributed) HDFS for the TPC-H project. M2_ROOT is set by scripts/env.sh -->
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://localhost:9000</value></property>
+  <property><name>hadoop.tmp.dir</name><value>${env.M2_ROOT}/hdfs/tmp</value></property>
+</configuration>
