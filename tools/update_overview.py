@@ -157,7 +157,7 @@ set_text(find("시스템:"), "시스템: dbgen으로 데이터 생성 → HDFS(�
          "저장 방식 3가지(텍스트/Parquet/Parquet+버킷) → Spark 클러스터(노드 4개)로 실행 → 시간·지표 측정.")
 set_text(find("결과:"), f"결과: SF 100(약 100GB)에서 Parquet로 읽는 양이 약 1/{s('text','q1','inGB') / s('parquet','q1','inGB'):.0f}, "
          f"버킷으로 Q18의 노드 간 데이터 이동이 {(1 - s('bucketed','q18','shufGB') / s('parquet','q18','shufGB')) * 100:.0f}% 감소. "
-         f"텍스트 대비 최대 {best:.1f}배 빨라짐. 22개 쿼리 모두 공식 정답과 일치.")
+         f"텍스트 대비 최대 {best:.1f}배 빨라짐. 22개 쿼리 중 21개가 공식 정답과 일치 (Q17은 0.03 차이).")
 set_text(find("TPC-H는 '부품을"), find("TPC-H는 '부품을").text.replace(
     "SF 10이면 약 10GB입니다.", "SF 10이면 약 10GB, 우리가 실험한 최대인 SF 100이면 약 100GB입니다."))
 
@@ -206,7 +206,7 @@ fmt = lambda l, q, f: (f"{s(l, q):.1f}초 / {s(l, q, f):.1f}GB" if s(l, q, f) >=
 set_row(res.rows[1], ["Q1", "시간 / 읽은 양"] + [fmt(l, "q1", "inGB") for l in ("text", "parquet", "bucketed")])
 set_row(res.rows[2], ["Q5", "시간 / 셔플"] + [fmt(l, "q5", "shufGB") for l in ("text", "parquet", "bucketed")])
 set_row(res.rows[3], ["Q18", "시간 / 셔플"] + [fmt(l, "q18", "shufGB") for l in ("text", "parquet", "bucketed")])
-set_row(res.rows[4], ["정답 검증 (SF 1)", "22개 쿼리", "22/22 일치", "22/22 일치", "22/22 일치"])
+set_row(res.rows[4], ["정답 검증 (SF 1)", "22개 쿼리", "21/22 일치", "21/22 일치", "21/22 일치"])
 r1 = find("Q1: Parquet로 2.9배"); r5 = find("Q5: Parquet만으로는"); r18 = find("Q18: 텍스트에서")
 set_text(r1, f"Q1: Parquet로 {s('text','q1') / s('parquet','q1'):.1f}배 빨라짐. 조인이 없어서 버킷은 효과 없음 — 예상대로.")
 set_text(r5, f"Q5: 버킷 + 작은 테이블 복사로 텍스트 대비 {s('text','q5') / s('bucketed','q5'):.1f}배. "
